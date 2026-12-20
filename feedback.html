@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обратная связь — ZapMusic</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at center, #5B21B6 0%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #EDE9FE;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        h1 { font-size: 28px; font-weight: 300; margin-bottom: 15px; }
+        .description { font-size: 16px; line-height: 1.5; margin-bottom: 30px; opacity: 0.9; }
+        
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+        .form-group label .required {
+            color: #F87171;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: #EDE9FE;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+            outline: none;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #8B5CF6;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        .form-group select option {
+            background: #1a1a2e;
+            color: #EDE9FE;
+        }
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            opacity: 0.5;
+            margin-top: 5px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: white;
+            color: #000000;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        .submit-btn:hover {
+            background: #EDE9FE;
+            transform: translateY(-2px);
+        }
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Honeypot — скрытое поле от ботов */
+        .hp-field {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+            height: 0;
+        }
+        
+        /* Сообщение об успехе */
+        .success-message {
+            display: none;
+            padding: 30px 20px;
+        }
+        .success-message .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .success-message h2 {
+            font-size: 24px;
+            font-weight: 300;
+            margin-bottom: 15px;
+        }
+        .success-message p {
+            font-size: 16px;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #EDE9FE;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 10px 20px;
+            border: 1px solid rgba(237, 233, 254, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Форма -->
+        <div id="formBlock">
+            <h1>Обратная связь</h1>
+            <p class="description">Нашёл баг? Есть идея? Или хочешь просто написать? Заполни форму — я отвечу на почту.</p>
+            
+            <form id="feedbackForm" action="https://formspree.io/f/meakralj" method="POST">
+                
+                <!-- Honeypot: боты заполнят, люди нет -->
+                <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off">
+                
+                <!-- Скрытое поле с темой письма -->
+                <input type="hidden" name="_subject" value="Новая обратная связь с сайта ZapMusic">
+                
+                <!-- Имя (необязательно) -->
+                <div class="form-group">
+                    <label for="name">Имя или ник</label>
+                    <input type="text" id="name" name="name" placeholder="Как к тебе обращаться? (необязательно)" maxlength="50">
+                </div>
+                
+                <!-- Email (обязательно) -->
+                <div class="form-group">
+                    <label for="email">Email <span class="required">*</span></label>
+                    <input type="email" id="email" name="email" placeholder="your@email.com" required maxlength="100">
+                </div>
+                
+                <!-- Тип обращения -->
+                <div class="form-group">
+                    <label for="type">Тип обращения <span class="required">*</span></label>
+                    <select id="type" name="type" required>
+                        <option value="" disabled selected>Выбери тип</option>
+                        <option value="Баг">🐛 Нашёл баг</option>
+                        <option value="Идея">💡 Есть идея</option>
+                        <option value="Вопрос">❓ Вопрос</option>
+                        <option value="Другое">💬 Другое</option>
+                    </select>
+                </div>
+                
+                <!-- Сообщение (обязательно) -->
+                <div class="form-group">
+                    <label for="message">Сообщение <span class="required">*</span></label>
+                    <textarea id="message" name="message" placeholder="Опиши подробно..." required minlength="10" maxlength="1000"></textarea>
+                    <div class="char-count"><span id="charCount">0</span> / 1000</div>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submitBtn">Отправить</button>
+            </form>
+        </div>
+        
+        <!-- Сообщение об успехе -->
+        <div id="successBlock" class="success-message">
+            <div class="icon">✅</div>
+            <h2>Сообщение отправлено!</h2>
+            <p>Спасибо за обратную связь. Я отвечу на твою почту в течение 24 часов.</p>
+            <a href="index.html" class="back-link">← Вернуться на главную</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('feedbackForm');
+        const formBlock = document.getElementById('formBlock');
+        const successBlock = document.getElementById('successBlock');
+        const messageField = document.getElementById('message');
+        const charCount = document.getElementById('charCount');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Счётчик символов
+        messageField.addEventListener('input', () => {
+            charCount.textContent = messageField.value.length;
+        });
+
+        // Обработка отправки формы
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Проверка на спам (honeypot)
+            const honeypot = form.querySelector('input[name="_gotcha"]').value;
+            if (honeypot) {
+                // Бот заполнил скрытое поле — молча игнорируем
+                return;
+            }
+            
+            // Проверка длины сообщения
+            if (messageField.value.trim().length < 10) {
+                alert('Сообщение слишком короткое. Напиши хотя бы 10 символов.');
+                return;
+            }
+            
+            // Блокируем кнопку
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+            
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    // Показываем сообщение об успехе
+                    formBlock.style.display = 'none';
+                    successBlock.style.display = 'block';
+                } else {
+                    alert('Ошибка при отправке. Попробуй ещё раз или напиши в Telegram.');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Отправить';
+                }
+            } catch (error) {
+                alert('Ошибка сети. Проверь интернет и попробуй снова.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Отправить';
+            }
+        });
+    </script>
+</body>
+</html>
